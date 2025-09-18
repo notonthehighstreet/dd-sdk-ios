@@ -12,6 +12,8 @@ import DatadogInternal
 internal protocol ResourcesWriting {
     /// Writes next records to SDK core.
     func write(resources: [EnrichedResource])
+    /// Checks if a resource identifier is already known (processed/uploaded).
+    func isResourceKnown(identifier: String) -> Bool
 }
 
 internal class ResourcesWriter: ResourcesWriting {
@@ -83,6 +85,10 @@ internal class ResourcesWriter: ResourcesWriting {
             }
             self?.knownIdentifiers.formUnion(Set(unknownResources.map { $0.identifier }))
         }
+    }
+
+    func isResourceKnown(identifier: String) -> Bool {
+        return knownIdentifiers.contains(identifier)
     }
 
     enum Constants {

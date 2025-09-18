@@ -76,6 +76,8 @@ extension SessionReplay {
 
         internal var _additionalNodeRecorders: [NodeRecorder] = []
 
+        internal var _internalCallback: SessionReplayInternalCallback?
+
         // swiftlint:disable function_default_parameter_at_end
 
         /// Creates Session Replay configuration

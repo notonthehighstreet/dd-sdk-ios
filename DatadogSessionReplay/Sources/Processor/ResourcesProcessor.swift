@@ -10,6 +10,7 @@ import DatadogInternal
 
 internal protocol ResourceProcessing {
     func process(resources: [Resource], context: EnrichedResource.Context)
+    func isResourceKnown(identifier: String) -> Bool
 }
 
 internal class ResourceProcessor: ResourceProcessing {
@@ -35,6 +36,7 @@ internal class ResourceProcessor: ResourceProcessing {
                     return !isProcessed ? EnrichedResource(
                         identifier: identifier,
                         data: $0.calculateData(),
+                        mimeType: $0.mimeType,
                         context: context
                     ) : nil
                 }
@@ -45,6 +47,10 @@ internal class ResourceProcessor: ResourceProcessing {
                 resources: resources
             )
         }
+    }
+
+    func isResourceKnown(identifier: String) -> Bool {
+        return resourcesWriter.isResourceKnown(identifier: identifier)
     }
 
     init(queue: Queue, resourcesWriter: ResourcesWriting) {

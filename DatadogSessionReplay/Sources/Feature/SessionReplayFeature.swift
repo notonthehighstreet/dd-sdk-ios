@@ -25,7 +25,7 @@ internal class SessionReplayFeature: SessionReplayConfiguration, DatadogRemoteFe
 
     init(
         core: DatadogCoreProtocol,
-        configuration: SessionReplay.Configuration
+        configuration: SessionReplay.Configuration,
     ) throws {
         let processorsQueue = BackgroundAsyncQueue(label: "com.datadoghq.session-replay.processors", qos: .utility)
         // The telemetry queue targets the processors queue with a lower qos.
@@ -40,6 +40,31 @@ internal class SessionReplayFeature: SessionReplayConfiguration, DatadogRemoteFe
             queue: processorsQueue,
             resourcesWriter: ResourcesWriter(scope: core.scope(for: ResourcesFeature.self))
         )
+        
+        
+        let scope2 = core.scope(for: SessionReplayFeature.self)
+        scope2.context { context in
+            if let rumContext = context.additionalContext(ofType: RUMCoreContext.self) {
+                print("**Application ID**: \(rumContext.applicationID)")
+            }
+        }
+
+        // Initialize resource queue if internal callback is provided
+        if let internalCallback = configuration._internalCallback {
+            let scope = core.scope(for: SessionReplayFeature.self)
+            
+            scope.context { context in
+                if let rumContext = context.additionalContext(ofType: RUMCoreContext.self) {
+                    print("**Application ID**: \(rumContext.applicationID)")
+                }
+            }
+
+            let queue = ResourceQueueImpl(
+                resourceProcessor: resourceProcessor,
+                featureScope: scope
+            )
+            internalCallback.setResourceQueue(queue)
+        }
 
         let snapshotProcessor = SnapshotProcessor(
             queue: processorsQueue,
